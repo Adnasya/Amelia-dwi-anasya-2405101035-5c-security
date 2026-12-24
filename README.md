@@ -73,13 +73,7 @@ ARM → Mengaktifkan sistem alarm otomatis.
 DISARM → Menonaktifkan sistem alarm (LED mati & Buzzer diam).
 
 📊 Analisis Data & Sinyal
-Bagian,Jenis Sinyal,Pin / Kanal,Keterangan
-PIR Motion Sensor,Digital Biner (0/1),GPIO 27,"0 = tenang, 1 = ada gerakan"
-Sensor DHT22,Digital Numerik (float),GPIO 15,Mengukur suhu (°C) & kelembapan (%)
-LED Merah,Digital (HIGH/LOW),GPIO 2,Menyala saat status BAHAYA
-Buzzer,Frekuensi Audio (tone),GPIO 4,Berbunyi 1000 Hz saat BAHAYA
-Uplink MQTT (sensor),JSON via TCP/IP,broker.hivemq.com:1883,"Periodik tiap 2 detik (0,5 Hz)"
-Downlink MQTT (kontrol),String (ARM/DISARM),broker.hivemq.com:1883,Event-driven saat saklar dashboard diubah
+> Sistem Smart Home Security Panel menggunakan kombinasi sinyal input, sinyal output, dan sinyal komunikasi dua arah berbasis MQTT. Pada sisi input, sensor PIR Motion (GPIO 27) menghasilkan sinyal digital biner bernilai 0 saat ruangan tenang dan bernilai 1 saat terdeteksi gerakan, sedangkan sensor DHT22 (GPIO 15) menghasilkan sinyal digital numerik (float) berupa data suhu (°C) dan kelembapan (%). Pada sisi output, LED merah (GPIO 2) dikendalikan dengan sinyal digital HIGH/LOW sebagai indikator visual bahaya, sementara Buzzer (GPIO 4) dikendalikan dengan sinyal frekuensi audio 1000 Hz (tone) sebagai alarm suara saat status BAHAYA dan dihentikan (noTone) saat kondisi AMAN atau NONAKTIF. Untuk komunikasi data, ESP32 mengirimkan payload JSON (suhu, kelembapan, gerak, status) secara periodik setiap 2 detik (0,5 Hz) ke broker publik broker.hivemq.com port 1883 pada topik smarthome/2405101035/sensor yang kemudian divisualisasikan di Node-RED dalam bentuk Gauge, Donut, Chart, Text, dan pop-up Notification. Sebaliknya, komunikasi dari Node-RED ke ESP32 bersifat berbasis kejadian (event-driven) melalui topik smarthome/2405101035/kontrol yang mengirimkan perintah string ARM untuk mengaktifkan alarm atau DISARM untuk menonaktifkan alarm dari jarak jauh.
 
 ⚙️ Logika & Cara Kerja Sistem
 1. Setiap 2 detik, ESP32 membaca data suhu, kelembapan (DHT22), dan status gerak (PIR).
