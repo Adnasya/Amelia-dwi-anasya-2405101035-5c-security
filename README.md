@@ -72,10 +72,19 @@ ARM → Mengaktifkan sistem alarm otomatis.
 
 DISARM → Menonaktifkan sistem alarm (LED mati & Buzzer diam).
 
-⚙️ Logika & Cara Kerja Sistem
-Setiap 2 detik, ESP32 membaca data suhu, kelembapan (DHT22), dan status gerak (PIR).
+📊 Analisis Data & Sinyal
+Bagian,Jenis Sinyal,Pin / Kanal,Keterangan
+PIR Motion Sensor,Digital Biner (0/1),GPIO 27,"0 = tenang, 1 = ada gerakan"
+Sensor DHT22,Digital Numerik (float),GPIO 15,Mengukur suhu (°C) & kelembapan (%)
+LED Merah,Digital (HIGH/LOW),GPIO 2,Menyala saat status BAHAYA
+Buzzer,Frekuensi Audio (tone),GPIO 4,Berbunyi 1000 Hz saat BAHAYA
+Uplink MQTT (sensor),JSON via TCP/IP,broker.hivemq.com:1883,"Periodik tiap 2 detik (0,5 Hz)"
+Downlink MQTT (kontrol),String (ARM/DISARM),broker.hivemq.com:1883,Event-driven saat saklar dashboard diubah
 
-Jika mode alarm ARM dan terdeteksi gerakan (gerak == 1) atau suhu ≥ 35.0°C:
+⚙️ Logika & Cara Kerja Sistem
+1. Setiap 2 detik, ESP32 membaca data suhu, kelembapan (DHT22), dan status gerak (PIR).
+
+2. Jika mode alarm ARM dan terdeteksi gerakan (gerak == 1) atau suhu ≥ 35.0°C:
 
 Status berubah menjadi BAHAYA.
 
@@ -83,30 +92,28 @@ LED merah menyala dan Buzzer berbunyi.
 
 Node-RED menampilkan pop-up Peringatan di pojok kanan atas dashboard.
 
-Jika kondisi aman (tidak ada gerakan dan suhu < 35.0°C): status AMAN, LED & Buzzer mati.
+3. Jika kondisi aman (tidak ada gerakan dan suhu < 35.0°C): status AMAN, LED & Buzzer mati.
 
-Jika saklar Sistem Alarm di dashboard dimatikan (DISARM): ESP32 menerima perintah via MQTT dan langsung menonaktifkan alarm (NONAKTIF).
+4. Jika saklar Sistem Alarm di dashboard dimatikan (DISARM): ESP32 menerima perintah via MQTT dan langsung menonaktifkan alarm (NONAKTIF).
 
 📁 Struktur File Repositori
-sketch.ino — Kode program utama ESP32 (WiFi, sensor, logika alarm, MQTT 2 arah).
+1. sketch.ino — Kode program utama ESP32 (WiFi, sensor, logika alarm, MQTT 2 arah).
 
-diagram.json — File rangkaian dan tata letak komponen Wokwi.
+2. diagram.json — File rangkaian dan tata letak komponen Wokwi.
 
-flows.json — Ekspor alur (flow) Node-RED SmartHome Security.
+3. flows.json — Ekspor alur (flow) Node-RED SmartHome Security.
 
-README.md — Dokumentasi proyek.
+4. README.md — Dokumentasi proyek.
 
-Screenshot dokumentasi rangkaian Wokwi, flow Node-RED, dan Dashboard UI.
+5. Screenshot dokumentasi rangkaian Wokwi, flow Node-RED, dan Dashboard UI.
 
 🚀 Cara Menjalankan Proyek
-Wokwi:
-
+1. Wokwi:
 Buka link simulasi Wokwi (atau impor sketch.ino dan diagram.json ke proyek ESP32 baru di wokwi.com dengan library PubSubClient dan DHT sensor library).
 
 Klik tombol Start Simulation (Play) hingga Serial Monitor menampilkan Terhubung! dan data JSON mulai terkirim.
 
-Node-RED:
-
+2. Node-RED:
 Jalankan Node-RED, lalu impor file flows.json melalui menu ☰ → Import.
 
 Pastikan paket node-red-dashboard sudah terpasang di Manage palette.
