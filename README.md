@@ -73,6 +73,7 @@ ARM → Mengaktifkan sistem alarm otomatis.
 DISARM → Menonaktifkan sistem alarm (LED mati & Buzzer diam).
 
 📊 Analisis Data & Sinyal
+
 Sistem Smart Home Security Panel menggunakan kombinasi sinyal input, sinyal output, dan sinyal komunikasi dua arah berbasis MQTT. Pada sisi input, sensor PIR Motion (GPIO 27) menghasilkan sinyal digital biner bernilai 0 saat ruangan tenang dan bernilai 1 saat terdeteksi gerakan, sedangkan sensor DHT22 (GPIO 15) menghasilkan sinyal digital numerik (float) berupa data suhu (°C) dan kelembapan (%). Pada sisi output, LED merah (GPIO 2) dikendalikan dengan sinyal digital HIGH/LOW sebagai indikator visual bahaya, sementara Buzzer (GPIO 4) dikendalikan dengan sinyal frekuensi audio 1000 Hz (tone) sebagai alarm suara saat status BAHAYA dan dihentikan (noTone) saat kondisi AMAN atau NONAKTIF. Untuk komunikasi data, ESP32 mengirimkan payload JSON (suhu, kelembapan, gerak, status) secara periodik setiap 2 detik (0,5 Hz) ke broker publik broker.hivemq.com port 1883 pada topik smarthome/2405101035/sensor yang kemudian divisualisasikan di Node-RED dalam bentuk Gauge, Donut, Chart, Text, dan pop-up Notification. Sebaliknya, komunikasi dari Node-RED ke ESP32 bersifat berbasis kejadian (event-driven) melalui topik smarthome/2405101035/kontrol yang mengirimkan perintah string ARM untuk mengaktifkan alarm atau DISARM untuk menonaktifkan alarm dari jarak jauh.
 
 ⚙️ Logika & Cara Kerja Sistem
@@ -80,11 +81,11 @@ Sistem Smart Home Security Panel menggunakan kombinasi sinyal input, sinyal outp
 
 2. Jika mode alarm ARM dan terdeteksi gerakan (gerak == 1) atau suhu ≥ 35.0°C:
 
-Status berubah menjadi BAHAYA.
+• Status berubah menjadi BAHAYA.
 
-LED merah menyala dan Buzzer berbunyi.
+• LED merah menyala dan Buzzer berbunyi.
 
-Node-RED menampilkan pop-up Peringatan di pojok kanan atas dashboard.
+• Node-RED menampilkan pop-up Peringatan di pojok kanan atas dashboard.
 
 3. Jika kondisi aman (tidak ada gerakan dan suhu < 35.0°C): status AMAN, LED & Buzzer mati.
 
@@ -103,13 +104,13 @@ Node-RED menampilkan pop-up Peringatan di pojok kanan atas dashboard.
 
 🚀 Cara Menjalankan Proyek
 1. Wokwi:
-Buka link simulasi Wokwi (atau impor sketch.ino dan diagram.json ke proyek ESP32 baru di wokwi.com dengan library PubSubClient dan DHT sensor library).
+• Buka link simulasi Wokwi (atau impor sketch.ino dan diagram.json ke proyek ESP32 baru di wokwi.com dengan library PubSubClient dan DHT sensor library).
 
-Klik tombol Start Simulation (Play) hingga Serial Monitor menampilkan Terhubung! dan data JSON mulai terkirim.
+• Klik tombol Start Simulation (Play) hingga Serial Monitor menampilkan Terhubung! dan data JSON mulai terkirim.
 
 2. Node-RED:
-Jalankan Node-RED, lalu impor file flows.json melalui menu ☰ → Import.
+• Jalankan Node-RED, lalu impor file flows.json melalui menu ☰ → Import.
 
-Pastikan paket node-red-dashboard sudah terpasang di Manage palette.
+• Pastikan paket node-red-dashboard sudah terpasang di Manage palette.
 
-Klik Deploy, lalu buka http://localhost:1880/ui di browser untuk melihat Dashboard Security Panel.
+• Klik Deploy, lalu buka http://localhost:1880/ui di browser untuk melihat Dashboard Security Panel.
